@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My English Practice Studio</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#68758a;--line:#e5eaf2;--primary:#315efb;--primary-soft:#edf1ff;--green:#16845b;--red:#d14343;--amber:#a76508;--shadow:0 10px 30px rgba(24,39,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:0 auto;padding:28px 20px 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}.brand h1{font-size:21px;margin:0;letter-spacing:-.5px}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pill{background:#e8f7ef;color:var(--green);padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.hero{background:linear-gradient(115deg,#203fbd,#4775ff);color:white;border-radius:22px;padding:25px 28px;margin-bottom:20px;box-shadow:var(--shadow)}.hero h2{margin:0 0 5px;font-size:24px}.hero p{margin:0;color:#e5ebff;max-width:700px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:5px 0 15px;margin-bottom:5px}.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:11px;padding:10px 15px;white-space:nowrap;font-weight:650}.tab.active{background:var(--primary-soft);border-color:#cbd5ff;color:var(--primary)}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}.panel.active{display:block}.panel h3{margin:0 0 5px;font-size:19px}.sub{color:var(--muted);margin:0 0 18px;font-size:13px}
+label{display:block;font-weight:650;margin:12px 0 7px;font-size:13px}textarea,input[type=text]{width:100%;border:1px solid #d9e0eb;border-radius:11px;padding:12px 13px;background:#fff;color:var(--ink);outline:none}textarea:focus,input:focus{border-color:#829aff;box-shadow:0 0 0 3px #315efb16}textarea{min-height:170px;resize:vertical}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:700;background:var(--primary);color:#fff}.btn.secondary{background:#eef2f8;color:#344056}.btn.ghost{background:#fff;border:1px solid var(--line);color:#344056}.btn.danger{background:#fff0f0;color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.note{background:#f7f9fd;border:1px solid var(--line);padding:12px 14px;border-radius:11px;color:var(--muted);font-size:13px;margin-top:14px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}.card h4{margin:0 0 8px}.metric{font-size:26px;font-weight:800;letter-spacing:-1px}.muted{color:var(--muted);font-size:13px}
+.sentence{font-size:19px;line-height:1.8;background:#f8faff;border:1px solid #e6ebf7;padding:18px;border-radius:13px;margin:12px 0}.word{display:inline-block;margin:0 2px;padding:1px 3px;border-radius:5px}.word.good{background:#dcf7e9;color:#086b43}.word.bad{background:#ffe3e3;color:#a32121;text-decoration:underline wavy}.word.missing{background:#fff0ce;color:#875400;text-decoration:underline}
+.status{padding:10px 12px;border-radius:10px;background:#f5f7fb;color:var(--muted);font-size:13px;margin-top:12px}.status.good{background:#e8f7ef;color:var(--green)}.status.bad{background:#fff0f0;color:var(--red)}
+.progress{height:9px;background:#edf0f6;border-radius:99px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;width:0;background:var(--primary);border-radius:99px;transition:width .25s}
+.game-word{font-size:28px;font-weight:800;letter-spacing:5px;text-align:center;padding:22px;background:#f8faff;border-radius:13px;margin:14px 0}.feedback{font-weight:700;margin-top:10px;min-height:24px}.feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f8faff;border:1px solid var(--line);padding:15px;border-radius:13px}.stat strong{display:block;font-size:23px}.list{padding-left:18px;color:var(--muted);font-size:13px}
+.toolrow{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:10px}
+.toggle{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:13px;font-weight:600;color:#344056;cursor:pointer}.toggle input{width:auto;margin:0;accent-color:var(--primary)}
+.speak-btn{border:1px solid #cbd5ff;background:var(--primary-soft);color:var(--primary);border-radius:10px;padding:9px 14px;font-weight:700}.speak-btn:hover{background:#e0e7ff}
+.speak-btn.round{width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;display:inline-grid;place-items:center}
+#selSpeak{position:fixed;display:none;z-index:50;background:var(--primary);color:#fff;border:0;border-radius:10px;padding:8px 13px;font-weight:700;box-shadow:0 8px 22px rgba(24,39,75,.25)}
+#sentenceHint{font-size:12px;margin-top:8px}
+textarea.prompt{min-height:230px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;background:#f8faff;color:#26324a}
+textarea.import{min-height:130px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+.step{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:4px 0 2px}.step b{background:var(--primary);color:#fff;border-radius:999px;padding:2px 11px;font-size:12px}
+select.sel{border:1px solid #d9e0eb;border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);max-width:100%}
+a.btn{text-decoration:none;display:inline-block}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:760px){.app{padding:18px 13px 35px}.hero{padding:21px}.hero h2{font-size:21px}.grid{grid-template-columns:1fr}.panel{padding:17px}.statrow{grid-template-columns:1fr 1fr}.pill{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">E</div><div><h1>My English Practice Studio</h1><p>Practice with the words you use at work</p></div></div>
+ <span class="pill">PERSONAL LEARNING</span>
+</header>
+<section class="hero"><h2>Build confidence, one practice at a time.</h2><p>Add your own technical or project-related content, practise speaking, improve spelling and track your progress.</p></section>
+<nav class="tabs" aria-label="Practice sections">
+ <button class="tab active" data-tab="content">1. My content</button>
+ <button class="tab" data-tab="speaking">2. Speaking</button>
+ <button class="tab" data-tab="spelling">3. Spelling game</button>
+ <button class="tab" data-tab="grammar">4. Grammar</button>
+ <button class="tab" data-tab="progress">5. Progress</button>
+</nav>
+
+<section class="panel active" id="content">
+ <h3>Add your practice content</h3><p class="sub">Use real examples from your work: API changes, bug fixes, database migrations, sprint updates or client discussions.</p>
+ <label for="contentTitle">Content title</label><input id="contentTitle" type="text" placeholder="e.g. Explaining an API issue" />
+ <label for="sourceText">Your paragraph or sentences</label>
+ <textarea id="sourceText" placeholder="Paste your work-related paragraph here. Example: We investigated the API issue and found that the same model object was being passed by reference. We are updating the implementation to avoid unexpected changes."></textarea>
+ <div class="actions"><button class="btn" id="saveContent">Save content</button><button class="btn secondary" id="loadSample">Load sample paragraph</button><button class="btn ghost" id="clearContent">Clear</button></div>
+ <div class="note" id="contentMessage">Your saved paragraph stays in this browser using LocalStorage. No server or database is used.</div>
+ <div class="actions"><button class="btn ghost" id="useSaved">Use saved content</button><span class="muted" id="savedLabel"></span></div>
+</section>
+
+<section class="panel" id="speaking">
+ <h3>Speaking and reading practice</h3><p class="sub">Read the paragraph aloud. Your browser will recognise your speech and compare it with the original text.</p>
+ <div class="card"><div class="muted">YOUR PRACTICE TEXT</div><div class="sentence" id="speakingText">Add and save a paragraph in My content to begin.</div>
+ <div class="actions"><button class="btn" id="startSpeech">🎙 Start speaking</button><button class="btn secondary" id="stopSpeech" disabled>Stop</button><button class="btn ghost" id="listenText">🔊 Listen to text</button><button class="btn ghost" id="resetSpeech">Reset</button></div>
+ <div class="toolrow"><label class="toggle"><input type="checkbox" id="autoSelSpeak" checked> 🔊 Auto-pronounce text I select</label><span class="muted">Select any word or phrase in the text above (double-click a word) to hear it.</span></div>
+ <div class="status" id="speechStatus">Press “Start speaking” and allow microphone access when your browser asks.</div>
+ </div>
+ <div class="grid" style="margin-top:16px"><div class="card"><h4>What the browser heard</h4><p class="muted" id="heardText">Your recognised speech will appear here.</p></div><div class="card"><h4>Word comparison</h4><div class="metric" id="speechScore">—</div><div class="muted">Word match accuracy (approximate)</div><div class="progress"><span id="speechBar"></span></div><p class="muted" id="speechDetail">Complete a speaking attempt to see your result.</p></div></div>
+ <div class="note">Important: browser speech recognition compares recognised words; it does not reliably score individual sounds or accents. Use this as a reading and word-accuracy guide, not a professional pronunciation assessment. Speech recognition availability varies by browser and may require internet access.</div>
+</section>
+
+<section class="panel" id="spelling">
+ <h3>Spelling challenge</h3><p class="sub">Complete a missing word selected from your saved paragraph.</p>
+ <div class="card"><div class="muted">FILL IN THE MISSING WORD</div><div class="game-word" id="maskedWord">—</div><div class="toolrow" style="justify-content:center"><button class="speak-btn round" id="speakWord" title="Hear the word" aria-label="Hear the word">🔊</button><button class="speak-btn" id="speakWordSlow" title="Hear the word slowly">🐢 Slow</button><label class="toggle"><input type="checkbox" id="autoWordSpeak" checked> Auto-play new word</label></div>
+ <p class="muted" id="wordHint" style="text-align:center">Save content first, then start the game.</p>
+ <label for="spellingAnswer">Your answer</label><input id="spellingAnswer" type="text" placeholder="Type the complete word" autocomplete="off"/>
+ <div class="actions"><button class="btn" id="checkSpelling">Check answer</button><button class="btn secondary" id="nextWord">Next word</button></div><div class="feedback" id="spellingFeedback"></div>
+ <div class="muted" id="spellingCount">Words correct: 0 · Attempts: 0</div></div>
+ <div class="note">The game uses longer words from your paragraph and hides some letters. Each new word is pronounced automatically. When your answer is correct, the next word comes by itself. If it is wrong, the correct spelling is shown so you can fix it and check again, or press Next word.</div>
+</section>
+
+<section class="panel" id="grammar">
+ <h3>Grammar and sentence practice</h3><p class="sub">Questions are created from the sentences in your saved paragraph, so you practise grammar with your own work words.</p>
+ <div class="card"><div class="muted" id="gramLabel">CHOOSE THE CORRECT SENTENCE</div><h4 id="grammarQuestion" style="margin-top:12px">Select the sentence that is grammatically correct.</h4>
+ <div id="grammarOptions" style="display:grid;gap:9px;margin-top:14px"></div><div class="feedback" id="grammarFeedback"></div><div class="actions"><button class="btn secondary" id="nextGrammar">Next question</button><select class="sel" id="gramMode" aria-label="Question source"><option value="rules">Auto-generated from my paragraph</option><option value="claude" disabled>Imported from Claude (none yet)</option></select></div></div>
+ <div class="note" id="gramNote"></div>
+
+ <div class="card" style="margin-top:16px">
+  <h4>Get better questions from Claude</h4>
+  <p class="muted" style="margin:0 0 10px">Claude can write questions that are truly based on your paragraph. Copy the prompt, paste it into Claude, then paste Claude's answer back here.</p>
+  <div class="step"><b>Step 1</b> Copy this prompt and paste it into Claude <span class="muted">· Questions:</span>
+   <select class="sel" id="promptCount"><option>5</option><option selected>10</option><option>15</option></select></div>
+  <p class="muted" id="promptHint" style="margin:6px 0 8px"></p>
+  <textarea id="promptBox" class="prompt" readonly spellcheck="false"></textarea>
+  <div class="actions"><button class="btn" id="copyPrompt">📋 Copy prompt</button><a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude ↗</a><span class="muted" id="copyMsg"></span></div>
+
+  <div class="step" style="margin-top:20px"><b>Step 2</b> Paste Claude's answer here and import</div>
+  <textarea id="importBox" class="import" spellcheck="false" placeholder="Paste the JSON from Claude here. It starts with [ and ends with ]"></textarea>
+  <div class="actions"><button class="btn" id="importGrammar">Import questions</button><button class="btn ghost" id="clearImport">Clear box</button><button class="btn danger" id="removeImported">Remove imported questions</button></div>
+  <div class="status" id="grammarImportMsg">No imported questions yet. The app is using auto-generated questions.</div>
+ </div>
+</section>
+
+<section class="panel" id="progress">
+ <h3>Your practice progress</h3><p class="sub">A simple summary saved in this browser.</p>
+ <div class="statrow">
+  <div class="stat"><span class="muted">Speaking attempts</span><strong id="statSpeaking">0</strong></div>
+  <div class="stat"><span class="muted">Best word match</span><strong id="statBest">—</strong></div>
+  <div class="stat"><span class="muted">Spelling correct</span><strong id="statSpelling">0</strong></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h4>Practice tips</h4><ul class="list"><li>Practise one short paragraph two or three times.</li><li>Speak slowly and clearly instead of trying to speak quickly.</li><li>Write down words that are difficult to pronounce or spell.</li><li>Repeat the same paragraph after a day and compare your results.</li></ul></div>
+ <div class="actions"><button class="btn danger" id="resetProgress">Reset progress</button></div>
+</section>
+<footer>My English Practice Studio · A single-file browser app · Your content stays on this device</footer>
+</div>
+<button id="selSpeak" type="button">🔊 Pronounce</button>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const SAMPLE_TITLE = "Explaining a technical issue";
+ const SAMPLE = "We investigated the issue reported by the QA team. The problem occurred because the application was passing the same model object by reference. We are updating the implementation and will share the test results after deployment.";
+ let savedText = localStorage.getItem("eps_text") || "";
+ let savedTitle = localStorage.getItem("eps_title") || "";
+ let recognised = "";
+ let currentWord = "";
+ let spellingAttempts = Number(localStorage.getItem("eps_spell_attempts") || 0);
+ let spellingCorrect = Number(localStorage.getItem("eps_spell_correct") || 0);
+ let speakingAttempts = Number(localStorage.getItem("eps_speech_attempts") || 0);
+ let bestScore = Number(localStorage.getItem("eps_best_score") || 0);
+ let grammarIndex = 0, grammarAnswered = false;
+ const grammarQuestions = [
+  {q:"Choose the correct sentence:",o:["We have completed the API changes.","We has completed the API changes.","We completing the API changes."],a:0,e:"Use 'have' with 'we' and the past participle 'completed'."},
+  {q:"Choose the correct sentence:",o:["The issue was occurred yesterday.","The issue occurred yesterday.","The issue is occur yesterday."],a:1,e:"'Occur' does not need 'was' in this sentence."},
+  {q:"Choose the correct sentence:",o:["I will discuss about this issue.","I will discuss this issue.","I will discussed this issue."],a:1,e:"'Discuss' takes a direct object; do not add 'about'."},
+  {q:"Choose the correct sentence:",o:["Please let me know if you need any clarification.","Please let me knows if you need clarification.","Please lets me know if you need clarification."],a:0,e:"Use the base verb 'know' after 'let me'."},
+  {q:"Choose the correct sentence:",o:["The changes has been deployed.","The changes have been deployed.","The changes is deployed yesterday."],a:1,e:"'Changes' is plural, so use 'have'."}
+ ];
+ function words(text){return (text.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)||[]);}
+ function normalise(s){return (s||"").toLowerCase().replace(/[^a-z0-9']/g," ").replace(/\s+/g," ").trim();}
+ function getText(){return savedText || $("sourceText").value.trim();}
+ function updateSavedLabel(){ $("savedLabel").textContent = savedText ? `Saved: ${savedTitle || "Untitled content"} · ${words(savedText).length} words` : "No saved content yet."; }
+ function showSpeakingText(){const t=getText();$("speakingText").textContent=t || "Add and save a paragraph in My content to begin.";}
+ function saveContent(){
+  const t=$("sourceText").value.trim(), title=$("contentTitle").value.trim();
+  if(!t){$("contentMessage").textContent="Please enter a paragraph before saving.";return;}
+  savedText=t;savedTitle=title;localStorage.setItem("eps_text",t);localStorage.setItem("eps_title",title);
+  $("contentMessage").textContent="Your content has been saved in this browser.";
+  updateSavedLabel();showSpeakingText();newSpellingWord(false);nextGrammarQuestion();refreshPrompt();
+ }
+ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));
+  if(b.dataset.tab==="progress") updateProgress();
+  if(b.dataset.tab==="speaking") showSpeakingText();
+  if(b.dataset.tab!=="speaking") selBtn.style.display="none";
+  if(b.dataset.tab==="grammar"){refreshPrompt();if(getText()!==grammarSource)nextGrammarQuestion();}
+  if(b.dataset.tab==="spelling"){ if(TTS)speechSynthesis.cancel(); if($("autoWordSpeak").checked) setTimeout(()=>{speakCurrentWord();$("spellingAnswer").focus();},250); }
+  else if(TTS && b.dataset.tab!=="speaking") speechSynthesis.cancel();
+ }));
+ $("saveContent").onclick=saveContent;
+ $("loadSample").onclick=()=>{$("contentTitle").value=SAMPLE_TITLE;$("sourceText").value=SAMPLE;$("contentMessage").textContent="Sample content loaded. Click Save content to keep it."};
+ $("clearContent").onclick=()=>{$("sourceText").value="";$("contentTitle").value="";$("contentMessage").textContent="Editor cleared. Your previously saved content is unchanged."};
+ $("useSaved").onclick=()=>{$("sourceText").value=savedText;$("contentTitle").value=savedTitle;$("contentMessage").textContent=savedText?"Saved content loaded into the editor.":"There is no saved content yet."};
+ $("sourceText").value=savedText;$("contentTitle").value=savedTitle;updateSavedLabel();showSpeakingText();
+
+ // ---- Text-to-speech helper (picks an English voice, works for words and paragraphs) ----
+ let voices=[];
+ const TTS=("speechSynthesis" in window);
+ function loadVoices(){if(TTS)voices=speechSynthesis.getVoices();}
+ if(TTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+ function pickVoice(){return voices.find(v=>v.lang==="en-IN")||voices.find(v=>/^en[-_]US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||null;}
+ function speak(text,rate){
+  if(!TTS||!text)return false;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text),v=pickVoice();
+  if(v){u.voice=v;u.lang=v.lang;}else u.lang="en-IN";
+  u.rate=rate||.9;speechSynthesis.speak(u);return true;
+ }
+
+ // Speaking recognition and comparison
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null;
+ function compareSpeech(){
+  const original=words(getText()), spoken=words(recognised);
+  const a=original.map(normalise), b=spoken.map(normalise);
+  let matches=0; const used=new Set();
+  // Greedy ordered matching allows a few missed words without shifting every later word.
+  let j=0;
+  for(let i=0;i<a.length;i++){let found=-1;for(let k=j;k<Math.min(j+4,b.length);k++){if(a[i]===b[k]){found=k;break;}}if(found>=0){matches++;used.add(i);j=found+1;}}
+  const score=a.length?Math.round(matches/a.length*100):0;
+  $("speechScore").textContent=score+"%";$("speechBar").style.width=score+"%";
+  $("speechDetail").textContent=`Matched ${matches} of ${a.length} original words. Recognised ${b.length} words.`;
+  $("heardText").textContent=recognised||"No speech was recognised.";
+  $("speechStatus").className="status "+(score>=80?"good":"");
+  $("speechStatus").textContent="Practice complete. Green words match; red words may be different or missing.";
+  $("speakingText").innerHTML="";
+  original.forEach((w,i)=>{const span=document.createElement("span");span.className="word "+(used.has(i)?"good":"missing");span.textContent=w; $("speakingText").appendChild(span);});
+  speakingAttempts++;bestScore=Math.max(bestScore,score);
+  localStorage.setItem("eps_speech_attempts",speakingAttempts);localStorage.setItem("eps_best_score",bestScore);updateProgress();
+ }
+ $("startSpeech").onclick=()=>{
+  if(!getText()){ $("speechStatus").textContent="Please save a paragraph in My content first.";return;}
+  if(!SpeechRecognition){$("speechStatus").className="status bad";$("speechStatus").textContent="Speech recognition is not supported in this browser. Try a recent version of Google Chrome.";return;}
+  recognised="";$("heardText").textContent="Listening…";$("speechStatus").className="status";$("speechStatus").textContent="Listening. Read the displayed paragraph clearly.";
+  recognition=new SpeechRecognition();recognition.lang="en-IN";recognition.continuous=true;recognition.interimResults=true;
+  recognition.onresult=e=>{let finalText="";for(let i=0;i<e.results.length;i++){finalText+=e.results[i][0].transcript+" ";}recognised=finalText.trim();$("heardText").textContent=recognised;};
+  recognition.onerror=e=>{$("speechStatus").className="status bad";$("speechStatus").textContent="Speech recognition error: "+e.error+". Check microphone permission and try again.";};
+  recognition.onend=()=>{$("startSpeech").disabled=false;$("stopSpeech").disabled=true;if(recognised)compareSpeech();};
+  try{recognition.start();$("startSpeech").disabled=true;$("stopSpeech").disabled=false;}catch(err){$("speechStatus").textContent="Could not start microphone. Please try again.";}
+ };
+ $("stopSpeech").onclick=()=>{if(recognition)recognition.stop();};
+ $("resetSpeech").onclick=()=>{if(recognition)recognition.abort();recognised="";$("heardText").textContent="Your recognised speech will appear here.";$("speechScore").textContent="—";$("speechBar").style.width="0";$("speechDetail").textContent="Complete a speaking attempt to see your result.";showSpeakingText();$("speechStatus").textContent="Press Start speaking when you are ready.";};
+ $("listenText").onclick=()=>{if(!getText())return; if(!speak(getText(),.9)){ $("speechStatus").textContent="Text-to-speech is not supported in this browser.";}};
+
+ // ---- Pronounce selected text (Speaking tab) ----
+ const selBtn=$("selSpeak");let selTimer=null,lastSpoken="",mouseDown=false;
+ function getSelection_(){
+  const s=window.getSelection();if(!s||s.rangeCount===0||s.isCollapsed)return null;
+  const r=s.getRangeAt(0);if(!$("speakingText").contains(r.commonAncestorContainer))return null;
+  const t=s.toString().replace(/\s+/g," ").trim();return t?{t,r}:null;
+ }
+ function handleSelection(){
+  const sel=getSelection_();
+  if(!sel||!$("speaking").classList.contains("active")){selBtn.style.display="none";lastSpoken="";return;}
+  const rect=sel.r.getBoundingClientRect();
+  selBtn.dataset.text=sel.t;selBtn.style.display="block";
+  const top=rect.top-46<8?rect.bottom+8:rect.top-46;
+  selBtn.style.top=top+"px";selBtn.style.left=Math.max(8,Math.min(rect.left+rect.width/2-60,window.innerWidth-140))+"px";
+  const micBusy=$("startSpeech").disabled; // do not talk while the microphone is listening
+  if($("autoSelSpeak").checked&&!micBusy&&!mouseDown&&sel.t!==lastSpoken){lastSpoken=sel.t;speak(sel.t,.85);}
+ }
+ const queueSel=()=>{clearTimeout(selTimer);selTimer=setTimeout(handleSelection,500);};
+ document.addEventListener("selectionchange",queueSel);
+ window.addEventListener("scroll",queueSel,{passive:true});
+ $("speakingText").addEventListener("mousedown",()=>{mouseDown=true;});
+ document.addEventListener("mouseup",()=>{if(mouseDown){mouseDown=false;clearTimeout(selTimer);selTimer=setTimeout(handleSelection,60);}});
+ selBtn.addEventListener("mousedown",e=>e.preventDefault()); // keep the selection
+ selBtn.addEventListener("click",()=>{lastSpoken=selBtn.dataset.text;speak(selBtn.dataset.text,.85);});
+
+ // Spelling game
+ let advanceTimer=null,advancing=false;
+ function speakCurrentWord(rate){if(currentWord)speak(currentWord,rate||.8);}
+ function newSpellingWord(autoPlay){
+  clearTimeout(advanceTimer);advancing=false;$("checkSpelling").disabled=false;
+  const list=[...new Set(words(getText()).filter(w=>w.length>=6))];
+  if(!list.length){currentWord="";$("maskedWord").textContent="Add content first";$("wordHint").textContent="Words with at least six letters will be used.";return;}
+  currentWord=list[Math.floor(Math.random()*list.length)];
+  const chars=currentWord.split("");const hideCount=Math.max(1,Math.min(3,Math.floor(chars.length/3)));
+  let indices=[];while(indices.length<hideCount){let n=Math.floor(Math.random()*chars.length);if(!indices.includes(n))indices.push(n);}
+  indices.forEach(i=>chars[i]="_");
+  $("maskedWord").textContent=chars.join(" ");$("wordHint").textContent=`${currentWord.length} letters · ${hideCount} missing`; $("spellingAnswer").value="";$("spellingFeedback").textContent="";$("spellingFeedback").className="feedback";
+  if(autoPlay===true&&$("autoWordSpeak").checked)speakCurrentWord();
+  if(autoPlay===true&&$("spelling").classList.contains("active"))$("spellingAnswer").focus();
+ }
+ $("nextWord").onclick=()=>newSpellingWord(true);
+ $("speakWord").onclick=()=>speakCurrentWord(.8);
+ $("speakWordSlow").onclick=()=>speakCurrentWord(.5);
+ $("checkSpelling").onclick=()=>{
+  if(advancing)return;
+  if(!currentWord){$("spellingFeedback").textContent="Save a paragraph with some longer words first.";return;}
+  const answer=$("spellingAnswer").value.trim();
+  spellingAttempts++;localStorage.setItem("eps_spell_attempts",spellingAttempts);
+  if(answer.toLowerCase()===currentWord.toLowerCase()){spellingCorrect++;localStorage.setItem("eps_spell_correct",spellingCorrect);$("spellingFeedback").textContent="Correct! Great work. Next word coming…"; $("spellingFeedback").className="feedback good";advancing=true;$("checkSpelling").disabled=true;clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>newSpellingWord(true),1400);}
+  else{$("spellingFeedback").textContent=`Not quite. Correct spelling: ${currentWord}`;$("spellingFeedback").className="feedback bad";speakCurrentWord(.7);}
+  $("spellingCount").textContent=`Words correct: ${spellingCorrect} · Attempts: ${spellingAttempts}`;updateProgress();
+ };
+ $("spellingAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")$("checkSpelling").click();});
+
+ // Grammar quiz: questions are built from the saved paragraph (rule-based, no AI service needed)
+ let recentG=[],grammarSource=null;
+ let claudeQs=[],claudeIdx=0,gramMode="rules",claudeSrc="";
+ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+ const capLike=(w,like)=>/^[A-Z]/.test(like)?w.charAt(0).toUpperCase()+w.slice(1):w;
+ const BE={was:"were",were:"was",is:"are",are:"is",has:"have",have:"has"};
+ const MODALS=["will","can","should","must","may","might","could","would"];
+ const SKIP_NEXT=new Set("not also still always never just only then now be the a an we you they he she it i us them soon first all already likely definitely probably".split(" "));
+ const DET=new Set("the a an this that these those our your my their its his her any some".split(" "));
+ const ARTS=["a","an","the"];
+ const PREPS=["in","on","at","by","for","with","to","of","from","after","before","into","during","about","under","through"];
+ const GROUPS=[["is","are","was","were","be","been"],["has","have","had"],["do","does","did"]];
+ function sentencesOf(text){return ((text||"").replace(/\s+/g," ").match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(x=>x.trim()).filter(x=>{const n=words(x).length;return n>=4&&n<=40;});}
+ function splitParts(sent){const parts=sent.split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/);const idx=[];for(let i=1;i<parts.length;i+=2)idx.push(i);return {parts,idx};}
+ // Make "wrong" versions of a correct sentence by adding one common mistake
+ function mutations(sent){
+  const {parts,idx}=splitParts(sent),out=[];
+  const W=k=>parts[idx[k]],L=k=>W(k).toLowerCase();
+  const mk=(arr,why,rule)=>{const t=arr.join("").replace(/\s{2,}/g," ").replace(/\s+([.,;:!?])/g,"$1");if(t!==sent)out.push({text:t,why,rule});};
+  for(let k=0;k<idx.length;k++){
+   const w=L(k),nx=k+1<idx.length?L(k+1):"",spaceAfter=parts[idx[k]+1]===" ";
+   if(BE[w]){const p=[...parts];p[idx[k]]=capLike(BE[w],W(k));mk(p,`Check subject–verb agreement: the correct verb here is “${W(k)}”.`,"be");}
+   if(k>0&&k+1<idx.length&&ARTS.includes(w)&&spaceAfter){const p=[...parts];p.splice(idx[k],2);mk(p,`An article is missing: “${W(k)}” is needed before “${W(k+1)}”.`,"art");}
+   if((w==="a"||w==="an")&&nx&&spaceAfter){const v=/^[aeiou]/.test(nx);if((w==="a"&&!v)||(w==="an"&&v)){const p=[...parts];p[idx[k]]=capLike(w==="a"?"an":"a",W(k));mk(p,`Use “${W(k)}” before “${W(k+1)}”, because it depends on the sound that follows.`,"an");}}
+   if(/^(discuss|discusses|discussed|discussing|mention|mentions|mentioned|mentioning)$/.test(w)&&DET.has(nx)&&spaceAfter){const p=[...parts];p[idx[k]]=W(k)+" about";mk(p,`“${W(k)}” is followed directly by its object, so “about” is not needed.`,"about");}
+   if(MODALS.includes(w)&&spaceAfter&&nx.length>=3&&!/(s|ly)$/.test(nx)&&!SKIP_NEXT.has(nx)){const p=[...parts];const bad=Math.random()<.5?W(k+1)+"s":W(k+1)+(/e$/.test(nx)?"d":"ed");p[idx[k+1]]=bad;mk(p,`After “${W(k)}”, use the base form of the verb: “${W(k+1)}”.`,"modal");}
+  }
+  return out;
+ }
+ function buildFixQuestion(sents){
+  for(const si of shuffle(sents.map((_,i)=>i))){
+   const key="fix:"+si;if(recentG.includes(key))continue;
+   const ms=mutations(sents[si]);if(!ms.length)continue;
+   const pick=[];
+   for(const m of shuffle(ms)){if(pick.length<2&&!pick.some(x=>x.rule===m.rule))pick.push(m);}
+   if(pick.length<2)for(const m of shuffle(ms)){if(pick.length<2&&!pick.some(x=>x.text===m.text))pick.push(m);}
+   const opts=shuffle([{t:sents[si],ok:true},...pick.map(m=>({t:m.text,ok:false}))]);
+   return {key,label:"CHOOSE THE CORRECT SENTENCE · FROM YOUR PARAGRAPH",q:"Which sentence is written correctly?",o:opts.map(x=>x.t),a:opts.findIndex(x=>x.ok),e:pick.map(m=>m.why).join(" ")};
+  }
+  return null;
+ }
+ function buildBlankQuestion(sents){
+  for(const si of shuffle(sents.map((_,i)=>i))){
+   const {parts,idx}=splitParts(sents[si]),cands=[];
+   idx.forEach(pi=>{
+    const w=parts[pi].toLowerCase();let set=null,hint="";
+    if(ARTS.includes(w)){set=ARTS;hint="Articles: “a/an” is for one non-specific thing, “the” is for a specific one.";}
+    else if(PREPS.includes(w)){set=PREPS;hint="Prepositions: the right one depends on the verb or noun it goes with.";}
+    else{const g=GROUPS.find(g=>g.includes(w));if(g){set=g;hint="Helping verbs: match the subject and the tense.";}}
+    if(set)cands.push({pi,w,set,hint,key:"blank:"+si+":"+pi});
+   });
+   const c=shuffle(cands).find(c=>!recentG.includes(c.key));if(!c)continue;
+   const orig=parts[c.pi];
+   const opts=shuffle([c.w,...shuffle(c.set.filter(x=>x!==c.w)).slice(0,3)]).map(x=>capLike(x,orig));
+   const pp=[...parts];pp[c.pi]="_____";
+   return {key:c.key,label:"FILL IN THE MISSING WORD · FROM YOUR PARAGRAPH",q:pp.join(""),o:opts,a:opts.findIndex(x=>x.toLowerCase()===c.w),e:`Your paragraph uses “${orig}” here. ${c.hint}`,full:sents[si]};
+  }
+  return null;
+ }
+ function renderGrammar(q){
+  grammarAnswered=false;$("gramLabel").textContent=q.label;
+  $("grammarQuestion").textContent=q.q;$("grammarFeedback").textContent="";$("grammarFeedback").className="feedback";
+  $("grammarOptions").innerHTML="";
+  q.o.forEach((option,i)=>{const btn=document.createElement("button");btn.className="btn ghost";btn.style.textAlign="left";btn.textContent=option;btn.onclick=()=>{
+   if(grammarAnswered)return;grammarAnswered=true;
+   $("grammarFeedback").textContent=(i===q.a?"Correct! ":"Not quite. ")+q.e+(q.full?` Full sentence: “${q.full}”`:"");
+   $("grammarFeedback").className="feedback "+(i===q.a?"good":"bad");
+   [...$("grammarOptions").children].forEach((el,j)=>{if(j===q.a){el.style.borderColor="#16845b";el.style.background="#e8f7ef";}else if(j===i){el.style.borderColor="#d14343";el.style.background="#fff0f0";}});
+  };$("grammarOptions").appendChild(btn);});
+ }
+ function nextGrammarQuestion(){
+  const src=getText();grammarSource=src;
+  if(gramMode==="claude"&&claudeQs.length){
+   const base=claudeQs[claudeIdx%claudeQs.length],n=claudeIdx%claudeQs.length+1;claudeIdx++;
+   const opts=shuffle(base.o.map((t,i)=>({t,ok:i===base.a})));
+   $("gramNote").textContent=`Source: questions imported from Claude (${claudeQs.length} in total).`+(claudeSrc&&src&&claudeSrc!==src?" Note: they were made for an earlier paragraph. Use Step 1 below to get new ones for your current paragraph.":"");
+   renderGrammar({label:`CLAUDE QUESTION ${n} OF ${claudeQs.length} · FROM YOUR PARAGRAPH`,q:base.q,o:opts.map(x=>x.t),a:opts.findIndex(x=>x.ok),e:base.e});
+   return;
+  }
+  const sents=sentencesOf(src);let q=null;
+  if(sents.length){
+   const order=Math.random()<.5?[buildFixQuestion,buildBlankQuestion]:[buildBlankQuestion,buildFixQuestion];
+   q=order[0](sents)||order[1](sents);
+   if(!q){recentG=[];q=order[0](sents)||order[1](sents);} // every question used once: start over
+  }
+  if(q){recentG.push(q.key);if(recentG.length>10)recentG.shift();
+   $("gramNote").textContent=`Source: ${savedText?(savedTitle||"Untitled content"):"text in the editor (not saved yet)"} · ${sents.length} usable sentences. These questions are built from your paragraph using grammar rules. The original sentence from your text is always the correct one; the wrong versions are made automatically.`;}
+  else{q={...grammarQuestions[grammarIndex%grammarQuestions.length],label:"CHOOSE THE CORRECT SENTENCE · BUILT-IN PRACTICE"};grammarIndex++;
+   $("gramNote").textContent=src?"Your paragraph is too short for generated questions, so built-in practice questions are shown. Try saving a longer paragraph (at least one sentence of 4+ words).":"Add a paragraph in “My content” to get questions from your own text. Until then, built-in practice questions are shown.";}
+  renderGrammar(q);
+ }
+ $("nextGrammar").onclick=nextGrammarQuestion;
+
+ // ---- Prompt for Claude ----
+ function buildPrompt(){
+  const n=$("promptCount").value;
+  const para=savedText||$("sourceText").value.trim()||"[PASTE YOUR PARAGRAPH HERE]";
+  return `You are an English grammar teacher helping a software professional improve workplace English.
+
+Read the paragraph below and create ${n} multiple-choice grammar questions based on its real sentences.
+
+Rules:
+- Use sentences and vocabulary from the paragraph.
+- Mix these question types: (1) choose the correct sentence, (2) fill in the missing word (articles, prepositions, tenses, verb forms), (3) choose the better wording.
+- Each question has exactly 3 options and only ONE correct option.
+- Wrong options must contain realistic mistakes (wrong tense, subject-verb agreement, missing or extra preposition, wrong article).
+- Put the correct answer in a different position from question to question.
+- The explanation must be one or two simple sentences saying why the answer is correct.
+- Return ONLY valid JSON. No introduction, no markdown, no code fences.
+
+Format:
+[
+  {"question": "Choose the correct sentence:", "options": ["option 1", "option 2", "option 3"], "answer": 0, "explanation": "Why this is correct."}
+]
+"answer" is the position of the correct option, starting from 0 (0 = first option, 1 = second, 2 = third).
+
+Paragraph:
+"""
+${para}
+"""`;
+ }
+ function refreshPrompt(){
+  $("promptBox").value=buildPrompt();
+  $("promptHint").textContent=savedText?"Your saved paragraph is already included in the prompt.":"No saved paragraph yet. Save one in My content, or replace [PASTE YOUR PARAGRAPH HERE] after copying.";
+ }
+ $("promptCount").onchange=refreshPrompt;
+ $("copyPrompt").onclick=async()=>{
+  const box=$("promptBox");let ok=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(box.value);ok=true;}}catch(e){}
+  if(!ok){try{box.removeAttribute("readonly");box.select();ok=document.execCommand("copy");box.setAttribute("readonly","");window.getSelection().removeAllRanges();}catch(e){}}
+  $("copyMsg").textContent=ok?"Copied! Now paste it into Claude.":"Could not copy automatically. Select the text and press Ctrl+C.";
+  setTimeout(()=>{$("copyMsg").textContent="";},4000);
+ };
+
+ // ---- Import questions pasted from Claude ----
+ //PARSE_START
+ function parseGrammarJSON(raw){
+  let t=String(raw||"").trim().replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"").trim();
+  let data;
+  try{data=JSON.parse(t);}catch(e){
+   const a=t.indexOf("["),b=t.lastIndexOf("]");
+   if(a>=0&&b>a)data=JSON.parse(t.slice(a,b+1));else throw e;
+  }
+  if(!Array.isArray(data))data=data&&(data.questions||data.items);
+  if(!Array.isArray(data))throw new Error("list");
+  const good=[];let skipped=0;
+  data.forEach(it=>{
+   const q=it&&(it.question||it.q),o=it&&(it.options||it.o),raw=it?(it.answer!==undefined?it.answer:it.a):undefined;
+   if(!q||!Array.isArray(o)||o.length<2||raw===undefined||raw===null){skipped++;return;}
+   const opts=o.map(x=>String(x).trim());let idx=-1;
+   if(typeof raw==="number")idx=raw;
+   else{const r=String(raw).trim();
+    if(/^\d+$/.test(r))idx=Number(r);
+    else if(/^[A-Za-z]$/.test(r))idx=r.toUpperCase().charCodeAt(0)-65;
+    else idx=opts.findIndex(x=>x.toLowerCase()===r.toLowerCase());}
+   if(!Number.isInteger(idx)||idx<0||idx>=opts.length){skipped++;return;}
+   good.push({q:String(q).trim(),o:opts,a:idx,e:String(it.explanation||it.e||"").trim()});
+  });
+  return {good,skipped};
+ }
+ //PARSE_END
+ function syncGramMode(){
+  const opt=$("gramMode").querySelector('option[value="claude"]');
+  opt.disabled=!claudeQs.length;
+  opt.textContent=claudeQs.length?`Imported from Claude (${claudeQs.length} questions)`:"Imported from Claude (none yet)";
+  if(!claudeQs.length)gramMode="rules";
+  $("gramMode").value=gramMode;
+ }
+ $("gramMode").onchange=()=>{gramMode=$("gramMode").value;localStorage.setItem("eps_gram_mode",gramMode);claudeIdx=0;nextGrammarQuestion();};
+ $("importGrammar").onclick=()=>{
+  const msg=$("grammarImportMsg"),raw=$("importBox").value.trim();
+  if(!raw){msg.className="status bad";msg.textContent="Paste Claude's answer in the box first.";return;}
+  try{
+   const {good,skipped}=parseGrammarJSON(raw);
+   if(!good.length){msg.className="status bad";msg.textContent="No valid questions were found. Check that you copied the whole answer, from [ to ].";return;}
+   claudeQs=good;claudeIdx=0;gramMode="claude";claudeSrc=getText();
+   localStorage.setItem("eps_grammar",JSON.stringify(good));localStorage.setItem("eps_gram_mode","claude");localStorage.setItem("eps_grammar_src",claudeSrc);
+   syncGramMode();nextGrammarQuestion();
+   msg.className="status good";msg.textContent=`Imported ${good.length} question${good.length>1?"s":""}`+(skipped?` (${skipped} skipped because they were incomplete)`:"")+". Practise them in the box above.";
+  }catch(e){msg.className="status bad";msg.textContent="This does not look like valid JSON. Ask Claude: “Return only the JSON, nothing else”, then paste it again.";}
+ };
+ $("clearImport").onclick=()=>{$("importBox").value="";};
+ $("removeImported").onclick=()=>{
+  if(!claudeQs.length)return;
+  claudeQs=[];gramMode="rules";["eps_grammar","eps_gram_mode","eps_grammar_src"].forEach(k=>localStorage.removeItem(k));
+  syncGramMode();nextGrammarQuestion();
+  $("grammarImportMsg").className="status";$("grammarImportMsg").textContent="Imported questions removed. The app is using auto-generated questions.";
+ };
+ try{
+  const sv=JSON.parse(localStorage.getItem("eps_grammar")||"null");
+  if(Array.isArray(sv)&&sv.length){
+   claudeQs=sv;claudeSrc=localStorage.getItem("eps_grammar_src")||"";gramMode=localStorage.getItem("eps_gram_mode")==="rules"?"rules":"claude";
+   $("grammarImportMsg").className="status good";$("grammarImportMsg").textContent=`You have ${sv.length} imported questions saved in this browser.`;
+  }
+ }catch(e){}
+ syncGramMode();refreshPrompt();nextGrammarQuestion();
+
+ function updateProgress(){
+  $("statSpeaking").textContent=speakingAttempts;
+  $("statBest").textContent=bestScore?bestScore+"%":"—";
+  $("statSpelling").textContent=spellingCorrect;
+  $("spellingCount").textContent=`Words correct: ${spellingCorrect} · Attempts: ${spellingAttempts}`;
+ }
+ $("resetProgress").onclick=()=>{if(!confirm("Reset all practice scores saved in this browser? Your paragraph will not be deleted."))return;speakingAttempts=0;bestScore=0;spellingAttempts=0;spellingCorrect=0;["eps_speech_attempts","eps_best_score","eps_spell_attempts","eps_spell_correct"].forEach(k=>localStorage.removeItem(k));updateProgress();};
+ $("spellingCount").textContent=`Words correct: ${spellingCorrect} · Attempts: ${spellingAttempts}`;
+ updateProgress();newSpellingWord(false);
+})();
+</script>
+</body>
+</html>
