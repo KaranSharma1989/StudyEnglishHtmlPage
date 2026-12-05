@@ -21,7 +21,7 @@ label{display:block;font-weight:650;margin:12px 0 7px;font-size:13px}textarea,in
 .status{padding:10px 12px;border-radius:10px;background:#f5f7fb;color:var(--muted);font-size:13px;margin-top:12px}.status.good{background:#e8f7ef;color:var(--green)}.status.bad{background:#fff0f0;color:var(--red)}
 .progress{height:9px;background:#edf0f6;border-radius:99px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;width:0;background:var(--primary);border-radius:99px;transition:width .25s}
 .game-word{font-size:28px;font-weight:800;letter-spacing:5px;text-align:center;padding:22px;background:#f8faff;border-radius:13px;margin:14px 0}.feedback{font-weight:700;margin-top:10px;min-height:24px}.feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}
-.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f8faff;border:1px solid var(--line);padding:15px;border-radius:13px}.stat strong{display:block;font-size:23px}.list{padding-left:18px;color:var(--muted);font-size:13px}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.stat{background:#f8faff;border:1px solid var(--line);padding:15px;border-radius:13px}.stat strong{display:block;font-size:23px}.list{padding-left:18px;color:var(--muted);font-size:13px}
 .toolrow{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:10px}
 .toggle{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:13px;font-weight:600;color:#344056;cursor:pointer}.toggle input{width:auto;margin:0;accent-color:var(--primary)}
 .speak-btn{border:1px solid #cbd5ff;background:var(--primary-soft);color:var(--primary);border-radius:10px;padding:9px 14px;font-weight:700}.speak-btn:hover{background:#e0e7ff}
@@ -33,6 +33,16 @@ textarea.import{min-height:130px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Con
 .step{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:4px 0 2px}.step b{background:var(--primary);color:#fff;border-radius:999px;padding:2px 11px;font-size:12px}
 select.sel{border:1px solid #d9e0eb;border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);max-width:100%}
 a.btn{text-decoration:none;display:inline-block}
+#selMeaning{position:fixed;display:none;z-index:50;background:#fff;color:var(--primary);border:1px solid #cbd5ff;border-radius:10px;padding:8px 13px;font-weight:700;box-shadow:0 8px 22px rgba(24,39,75,.25)}
+#dictCard{position:fixed;right:18px;bottom:18px;width:min(390px,calc(100vw - 24px));max-height:72vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(24,39,75,.28);z-index:70;padding:16px}
+#dictCard[hidden]{display:none}
+.dc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.dc-word{font-size:22px;font-weight:800;letter-spacing:-.3px}.dc-tools{display:flex;gap:7px;flex-shrink:0}
+.dc-x{border:0;background:#eef2f8;border-radius:8px;width:34px;height:34px;font-size:15px;color:#344056}
+.dc-pos{display:inline-block;margin:12px 0 2px;font-size:12px;font-weight:800;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:2px 10px}
+.dc-def{margin:5px 0 0;font-size:14px}.dc-ex{color:var(--muted);font-size:13px;margin:3px 0 0}
+.dc-ctx{background:#f8faff;border:1px solid #e6ebf7;border-radius:10px;padding:9px 11px;font-size:13px;margin-top:14px}.dc-ctx mark{background:#fff0ce;border-radius:4px;padding:0 2px}
+.dc-foot{margin-top:12px;font-size:11px;color:var(--muted)}
+#pronWord{letter-spacing:1px;text-transform:none}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
 @media(max-width:760px){.app{padding:18px 13px 35px}.hero{padding:21px}.hero h2{font-size:21px}.grid{grid-template-columns:1fr}.panel{padding:17px}.statrow{grid-template-columns:1fr 1fr}.pill{display:none}}
 </style>
@@ -47,9 +57,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
 <nav class="tabs" aria-label="Practice sections">
  <button class="tab active" data-tab="content">1. My content</button>
  <button class="tab" data-tab="speaking">2. Speaking</button>
- <button class="tab" data-tab="spelling">3. Spelling game</button>
- <button class="tab" data-tab="grammar">4. Grammar</button>
- <button class="tab" data-tab="progress">5. Progress</button>
+ <button class="tab" data-tab="pronunciation">3. Pronunciation</button>
+ <button class="tab" data-tab="spelling">4. Spelling game</button>
+ <button class="tab" data-tab="grammar">5. Grammar</button>
+ <button class="tab" data-tab="progress">6. Progress</button>
 </nav>
 
 <section class="panel active" id="content">
@@ -66,11 +77,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
  <h3>Speaking and reading practice</h3><p class="sub">Read the paragraph aloud. Your browser will recognise your speech and compare it with the original text.</p>
  <div class="card"><div class="muted">YOUR PRACTICE TEXT</div><div class="sentence" id="speakingText">Add and save a paragraph in My content to begin.</div>
  <div class="actions"><button class="btn" id="startSpeech">🎙 Start speaking</button><button class="btn secondary" id="stopSpeech" disabled>Stop</button><button class="btn ghost" id="listenText">🔊 Listen to text</button><button class="btn ghost" id="resetSpeech">Reset</button></div>
- <div class="toolrow"><label class="toggle"><input type="checkbox" id="autoSelSpeak" checked> 🔊 Auto-pronounce text I select</label><span class="muted">Select any word or phrase in the text above (double-click a word) to hear it.</span></div>
+ <div class="toolrow"><label class="toggle"><input type="checkbox" id="autoSelSpeak" checked> 🔊 Auto-pronounce text I select</label><label class="toggle"><input type="checkbox" id="autoMeaning"> 📖 Show meaning when I select one word</label><span class="muted">Select a word or phrase above to hear it. For one word, tap 📖 Meaning to see its meaning here, so you do not need Google.</span></div>
  <div class="status" id="speechStatus">Press “Start speaking” and allow microphone access when your browser asks.</div>
  </div>
  <div class="grid" style="margin-top:16px"><div class="card"><h4>What the browser heard</h4><p class="muted" id="heardText">Your recognised speech will appear here.</p></div><div class="card"><h4>Word comparison</h4><div class="metric" id="speechScore">—</div><div class="muted">Word match accuracy (approximate)</div><div class="progress"><span id="speechBar"></span></div><p class="muted" id="speechDetail">Complete a speaking attempt to see your result.</p></div></div>
  <div class="note">Important: browser speech recognition compares recognised words; it does not reliably score individual sounds or accents. Use this as a reading and word-accuracy guide, not a professional pronunciation assessment. Speech recognition availability varies by browser and may require internet access.</div>
+</section>
+
+<section class="panel" id="pronunciation">
+ <h3>Pronunciation practice</h3><p class="sub">Words come from your saved paragraph. Listen to the word, then say it. When the browser recognises it correctly, the next word appears.</p>
+ <div class="card"><div class="muted">SAY THIS WORD</div><div class="game-word" id="pronWord">—</div>
+  <div class="toolrow" style="justify-content:center"><button class="speak-btn round" id="speakPron" title="Hear the word" aria-label="Hear the word">🔊</button><button class="speak-btn" id="speakPronSlow" title="Hear the word slowly">🐢 Slow</button><button class="speak-btn" id="pronMeaning" title="See the meaning">📖 Meaning</button><label class="toggle"><input type="checkbox" id="autoPronPlay" checked> Auto-play new word</label></div>
+  <p class="muted" id="pronHint" style="text-align:center">Save content first, then start practising.</p>
+  <div class="actions" style="justify-content:center"><button class="btn" id="pronMic">🎙 Speak now</button><button class="btn ghost" id="pronSkip" style="display:none">Skip this word</button></div>
+  <div class="feedback" id="pronFeedback" style="text-align:center"></div>
+  <div class="muted" id="pronCount" style="text-align:center">Correct: 0 · Attempts: 0</div><div class="muted" id="pronWeakList" style="text-align:center;margin-top:4px"></div></div>
+ <div class="note">Press the microphone button and say the word. “Correct” means the browser recognised the word you said; it does not judge individual sounds, so it can accept a slightly different pronunciation or miss an unusual technical word. Words you miss come back more often until you get them right. Works best in Chrome or Edge with an internet connection and microphone permission.</div>
 </section>
 
 <section class="panel" id="spelling">
@@ -111,6 +133,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
   <div class="stat"><span class="muted">Speaking attempts</span><strong id="statSpeaking">0</strong></div>
   <div class="stat"><span class="muted">Best word match</span><strong id="statBest">—</strong></div>
   <div class="stat"><span class="muted">Spelling correct</span><strong id="statSpelling">0</strong></div>
+  <div class="stat"><span class="muted">Pronunciation correct</span><strong id="statPron">0</strong></div>
  </div>
  <div class="card" style="margin-top:16px"><h4>Practice tips</h4><ul class="list"><li>Practise one short paragraph two or three times.</li><li>Speak slowly and clearly instead of trying to speak quickly.</li><li>Write down words that are difficult to pronounce or spell.</li><li>Repeat the same paragraph after a day and compare your results.</li></ul></div>
  <div class="actions"><button class="btn danger" id="resetProgress">Reset progress</button></div>
@@ -118,6 +141,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
 <footer>My English Practice Studio · A single-file browser app · Your content stays on this device</footer>
 </div>
 <button id="selSpeak" type="button">🔊 Pronounce</button>
+<button id="selMeaning" type="button">📖 Meaning</button>
+<div id="dictCard" role="dialog" aria-label="Word meaning" hidden>
+ <div class="dc-head"><div><div class="dc-word" id="dcWord"></div><div class="muted" id="dcPhon"></div></div><div class="dc-tools"><button class="speak-btn round" id="dcSpeak" style="width:34px;height:34px;font-size:15px" title="Hear the word" aria-label="Hear the word">🔊</button><button class="dc-x" id="dcClose" aria-label="Close meaning">✕</button></div></div>
+ <div id="dcBody"></div>
+ <div class="dc-foot">Meanings come from a free online dictionary and need an internet connection.</div>
+</div>
 <script>
 (() => {
  const $ = id => document.getElementById(id);
@@ -149,14 +178,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
   if(!t){$("contentMessage").textContent="Please enter a paragraph before saving.";return;}
   savedText=t;savedTitle=title;localStorage.setItem("eps_text",t);localStorage.setItem("eps_title",title);
   $("contentMessage").textContent="Your content has been saved in this browser.";
-  updateSavedLabel();showSpeakingText();newSpellingWord(false);nextGrammarQuestion();refreshPrompt();
+  updateSavedLabel();showSpeakingText();newSpellingWord(false);newPronWord(false);nextGrammarQuestion();refreshPrompt();
  }
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));
   if(b.dataset.tab==="progress") updateProgress();
   if(b.dataset.tab==="speaking") showSpeakingText();
-  if(b.dataset.tab!=="speaking") selBtn.style.display="none";
+  if(b.dataset.tab!=="speaking"){selBtn.style.display="none";selMeaning.style.display="none";}
+  closeDict();
+  if(b.dataset.tab!=="pronunciation")stopPronMic();
+  if(b.dataset.tab==="pronunciation"){updatePronUI();if($("autoPronPlay").checked)setTimeout(()=>speakPron(),250);}
   if(b.dataset.tab==="grammar"){refreshPrompt();if(getText()!==grammarSource)nextGrammarQuestion();}
   if(b.dataset.tab==="spelling"){ if(TTS)speechSynthesis.cancel(); if($("autoWordSpeak").checked) setTimeout(()=>{speakCurrentWord();$("spellingAnswer").focus();},250); }
   else if(TTS && b.dataset.tab!=="speaking") speechSynthesis.cancel();
@@ -217,7 +249,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
  $("listenText").onclick=()=>{if(!getText())return; if(!speak(getText(),.9)){ $("speechStatus").textContent="Text-to-speech is not supported in this browser.";}};
 
  // ---- Pronounce selected text (Speaking tab) ----
- const selBtn=$("selSpeak");let selTimer=null,lastSpoken="",mouseDown=false;
+ const selBtn=$("selSpeak"),selMeaning=$("selMeaning");let selTimer=null,lastSpoken="",lastMeaning="",mouseDown=false;
  function getSelection_(){
   const s=window.getSelection();if(!s||s.rangeCount===0||s.isCollapsed)return null;
   const r=s.getRangeAt(0);if(!$("speakingText").contains(r.commonAncestorContainer))return null;
@@ -225,13 +257,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
  }
  function handleSelection(){
   const sel=getSelection_();
-  if(!sel||!$("speaking").classList.contains("active")){selBtn.style.display="none";lastSpoken="";return;}
+  if(!sel||!$("speaking").classList.contains("active")){selBtn.style.display="none";selMeaning.style.display="none";lastSpoken="";lastMeaning="";return;}
   const rect=sel.r.getBoundingClientRect();
   selBtn.dataset.text=sel.t;selBtn.style.display="block";
   const top=rect.top-46<8?rect.bottom+8:rect.top-46;
   selBtn.style.top=top+"px";selBtn.style.left=Math.max(8,Math.min(rect.left+rect.width/2-60,window.innerWidth-140))+"px";
+  const one=cleanWord(sel.t);
+  if(one){selMeaning.dataset.word=one;selMeaning.style.display="block";selMeaning.style.top=top+"px";selMeaning.style.left=Math.min(parseFloat(selBtn.style.left)+selBtn.offsetWidth+6,window.innerWidth-120)+"px";}else selMeaning.style.display="none";
   const micBusy=$("startSpeech").disabled; // do not talk while the microphone is listening
   if($("autoSelSpeak").checked&&!micBusy&&!mouseDown&&sel.t!==lastSpoken){lastSpoken=sel.t;speak(sel.t,.85);}
+  if(one&&$("autoMeaning").checked&&!mouseDown&&one!==lastMeaning){lastMeaning=one;showMeaning(one);}
  }
  const queueSel=()=>{clearTimeout(selTimer);selTimer=setTimeout(handleSelection,500);};
  document.addEventListener("selectionchange",queueSel);
@@ -240,6 +275,186 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
  document.addEventListener("mouseup",()=>{if(mouseDown){mouseDown=false;clearTimeout(selTimer);selTimer=setTimeout(handleSelection,60);}});
  selBtn.addEventListener("mousedown",e=>e.preventDefault()); // keep the selection
  selBtn.addEventListener("click",()=>{lastSpoken=selBtn.dataset.text;speak(selBtn.dataset.text,.85);});
+ selMeaning.addEventListener("mousedown",e=>e.preventDefault()); // keep the selection
+ selMeaning.addEventListener("click",()=>showMeaning(selMeaning.dataset.word));
+ $("autoMeaning").checked=localStorage.getItem("eps_auto_meaning")==="1";
+ $("autoMeaning").onchange=()=>localStorage.setItem("eps_auto_meaning",$("autoMeaning").checked?"1":"0");
+
+ // ---- Dictionary lookup (free dictionaryapi.dev, needs internet) ----
+ const DICT_URL="https://api.dictionaryapi.dev/api/v2/entries/en/";
+ let dictCache={};try{dictCache=JSON.parse(localStorage.getItem("eps_dict")||"{}")||{};}catch(e){}
+ const dictMiss=new Set();let dictToken=0,dcCurrent="";
+ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+ const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ function cleanWord(t){const w=String(t||"").trim().replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");return /^[A-Za-z][A-Za-z'’-]{0,30}$/.test(w)?w.toLowerCase():"";}
+ // Words in a paragraph are often inflected (investigated, reports), so also try the base form.
+ function baseForms(w){
+  const out=[w],add=x=>{if(x&&x.length>=3&&!out.includes(x))out.push(x);};
+  if(/ies$/.test(w))add(w.slice(0,-3)+"y");
+  if(/(ches|shes|sses|xes|zes|oes)$/.test(w))add(w.slice(0,-2));
+  if(/[^s]s$/.test(w))add(w.slice(0,-1));
+  if(/ied$/.test(w))add(w.slice(0,-3)+"y");
+  if(/ed$/.test(w)){add(w.slice(0,-1));add(w.slice(0,-2));if(/(.)\1ed$/.test(w))add(w.slice(0,-3));}
+  if(/ing$/.test(w)){add(w.slice(0,-3)+"e");add(w.slice(0,-3));if(/(.)\1ing$/.test(w))add(w.slice(0,-4));}
+  if(/ly$/.test(w))add(w.slice(0,-2));
+  return out.slice(0,5);
+ }
+ async function fetchEntry(w){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);
+  try{const r=await fetch(DICT_URL+encodeURIComponent(w),{signal:ctl.signal});
+   if(r.status===404)return null;if(!r.ok)throw new Error("http "+r.status);
+   const j=await r.json();return Array.isArray(j)&&j.length?j:null;}
+  finally{clearTimeout(to);}
+ }
+ function slimEntry(list){
+  const phon=list.map(e=>e.phonetic||((e.phonetics||[]).find(x=>x.text)||{}).text).find(Boolean)||"";
+  const meanings=[];
+  list.forEach(e=>(e.meanings||[]).forEach(m=>{
+   let g=meanings.find(x=>x.pos===m.partOfSpeech);if(!g){g={pos:m.partOfSpeech,defs:[],syn:[]};meanings.push(g);}
+   (m.definitions||[]).forEach(d=>{if(g.defs.length<3&&d.definition)g.defs.push({d:d.definition,e:d.example||""});});
+   (m.synonyms||[]).concat((m.definitions||[]).flatMap(d=>d.synonyms||[])).forEach(x=>{if(g.syn.length<5&&!g.syn.includes(x))g.syn.push(x);});
+  }));
+  return {phon,meanings:meanings.slice(0,4)};
+ }
+ function saveDict(word,slim){
+  dictCache[word]=slim;const keys=Object.keys(dictCache);
+  while(keys.length>150)delete dictCache[keys.shift()];
+  try{localStorage.setItem("eps_dict",JSON.stringify(dictCache));}catch(e){}
+ }
+ async function lookupWord(word){
+  if(dictCache[word])return {...dictCache[word],word};
+  for(const f of baseForms(word)){
+   if(dictMiss.has(f))continue;
+   const j=await fetchEntry(f);
+   if(j){const slim=slimEntry(j);if(!slim.meanings.length){dictMiss.add(f);continue;}slim.base=f;saveDict(word,slim);return {...slim,word};}
+   dictMiss.add(f);
+  }
+  return null;
+ }
+ function appendContext(body,word){
+  const sents=(getText().replace(/\s+/g," ").match(/[^.!?]+[.!?]*/g)||[]).map(x=>x.trim());
+  const found=sents.find(x=>new RegExp("\\b"+escRe(word)+"\\b","i").test(x));
+  if(!found)return;
+  const box=el("div","dc-ctx");box.appendChild(el("b",null,"In your text: "));
+  found.split(new RegExp("\\b("+escRe(word)+")\\b","i")).forEach((part,i)=>{box.appendChild(i%2?el("mark",null,part):document.createTextNode(part));});
+  body.appendChild(box);
+ }
+ function closeDict(){dictToken++;$("dictCard").hidden=true;}
+ function renderMeaning(r){
+  const body=$("dcBody");body.innerHTML="";$("dcPhon").textContent=r.phon||"";
+  if(r.base&&r.base!==r.word)body.appendChild(el("div","muted","Showing “"+r.base+"”, the base form of “"+r.word+"”."));
+  r.meanings.forEach(m=>{
+   body.appendChild(el("span","dc-pos",m.pos||"word"));
+   m.defs.forEach((d,i)=>{body.appendChild(el("p","dc-def",(m.defs.length>1?(i+1)+". ":"")+d.d));if(d.e)body.appendChild(el("p","dc-ex","Example: “"+d.e+"”"));});
+   if(m.syn.length)body.appendChild(el("p","dc-ex","Similar words: "+m.syn.join(", ")));
+  });
+  appendContext(body,r.word);
+ }
+ function renderDictMessage(word,msg,retry){
+  const body=$("dcBody");body.innerHTML="";body.appendChild(el("p","dc-def",msg));
+  appendContext(body,word);
+  const row=el("div","actions");
+  if(retry){const b=el("button","btn secondary","Try again");b.onclick=()=>showMeaning(word);row.appendChild(b);}
+  const a=el("a","btn ghost","Search on Google ↗");a.href="https://www.google.com/search?q="+encodeURIComponent("define "+word);a.target="_blank";a.rel="noopener noreferrer";row.appendChild(a);
+  body.appendChild(row);
+ }
+ async function showMeaning(raw){
+  const word=cleanWord(raw);if(!word)return;
+  const my=++dictToken;dcCurrent=word;
+  $("dcWord").textContent=word;$("dcPhon").textContent="";$("dictCard").hidden=false;
+  const body=$("dcBody");body.innerHTML="";body.appendChild(el("p","muted","Looking up the meaning…"));
+  try{
+   const r=await lookupWord(word);if(my!==dictToken)return;
+   if(r)renderMeaning(r);
+   else renderDictMessage(word,"No dictionary entry was found for “"+word+"”. Technical terms and names are often missing.",false);
+  }catch(e){if(my!==dictToken)return;renderDictMessage(word,"Could not reach the dictionary. Check your internet connection and try again.",true);}
+ }
+ $("dcClose").onclick=closeDict;
+ $("dcSpeak").onclick=()=>speak(dcCurrent,.8);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDict();});
+
+ // ---- Pronunciation practice ----
+ const STOP=new Set("the and for are was were that this with from have has had will would could should been being into onto than then them they their there these those which while where when what who whom whose your yours ours our its his her she him you but not can may might must also just only very more most some such each other any all about after before over under again".split(" "));
+ let pronWord="",pronTries=0,pronBusy=false,pronAdvance=null,pronRec=null,pronRecent=[];
+ let pronAttempts=Number(localStorage.getItem("eps_pron_attempts")||0),pronCorrect=Number(localStorage.getItem("eps_pron_correct")||0);
+ let pronWeak={};try{pronWeak=JSON.parse(localStorage.getItem("eps_pron_weak")||"{}")||{};}catch(e){}
+ const savePronWeak=()=>localStorage.setItem("eps_pron_weak",JSON.stringify(pronWeak));
+ function pronPool(){
+  const seen=new Set();
+  const all=words(getText()).map(w=>w.toLowerCase()).filter(w=>/^[a-z]+$/.test(w)&&!seen.has(w)&&seen.add(w));
+  let pool=all.filter(w=>w.length>=4&&!STOP.has(w));
+  if(!pool.length)pool=all.filter(w=>w.length>=3&&!STOP.has(w));
+  return pool;
+ }
+ function updatePronUI(){
+  $("pronCount").textContent=`Correct: ${pronCorrect} · Attempts: ${pronAttempts}`;
+  const pool=pronPool(),weak=pool.filter(w=>pronWeak[w]).slice(0,8);
+  $("pronWeakList").textContent=weak.length?"Words to practise again: "+weak.join(", "):"";
+ }
+ function speakPron(rate){if(pronWord)speak(pronWord,rate||.8);}
+ function stopPronMic(){if(pronRec){try{pronRec.abort();}catch(e){}pronRec=null;}pronBusy=false;$("pronMic").disabled=false;$("pronMic").textContent="🎙 Speak now";}
+ function newPronWord(autoPlay){
+  clearTimeout(pronAdvance);stopPronMic();
+  const pool=pronPool();
+  $("pronFeedback").textContent="";$("pronFeedback").className="feedback";$("pronSkip").style.display="none";pronTries=0;
+  if(!pool.length){pronWord="";$("pronWord").textContent="Add content first";$("pronHint").textContent="Words with at least four letters from your paragraph will be used.";updatePronUI();return;}
+  const weak=pool.filter(w=>pronWeak[w]&&w!==pronWord);
+  let pick;
+  if(weak.length&&Math.random()<.4)pick=weak[Math.floor(Math.random()*weak.length)];
+  else{
+   let cand=pool.filter(w=>!pronRecent.includes(w));
+   if(!cand.length){pronRecent=[];cand=pool.filter(w=>w!==pronWord);}
+   if(!cand.length)cand=pool;
+   pick=cand[Math.floor(Math.random()*cand.length)];
+  }
+  pronWord=pick;pronRecent.push(pick);while(pronRecent.length>Math.max(0,Math.min(8,pool.length-1)))pronRecent.shift();
+  $("pronWord").textContent=pronWord;$("pronHint").textContent=`${pronWord.length} letters · listen first, then press the microphone and say it`;
+  updatePronUI();
+  if(autoPlay===true&&$("autoPronPlay").checked&&$("pronunciation").classList.contains("active"))speakPron();
+ }
+ function judgePron(alts){
+  const target=pronWord,norm=alts.map(normalise);
+  const ok=norm.some(a=>a===target||a.split(" ").includes(target));
+  pronAttempts++;localStorage.setItem("eps_pron_attempts",pronAttempts);
+  if(ok){
+   pronCorrect++;localStorage.setItem("eps_pron_correct",pronCorrect);delete pronWeak[target];savePronWeak();
+   $("pronFeedback").textContent="Correct! Well said. Next word coming…";$("pronFeedback").className="feedback good";
+   $("pronMic").disabled=true;clearTimeout(pronAdvance);pronAdvance=setTimeout(()=>newPronWord(true),1500);
+  }else{
+   pronTries++;pronWeak[target]=(pronWeak[target]||0)+1;savePronWeak();
+   $("pronFeedback").textContent=`I heard “${alts[0]||"…"}”. Listen again and try once more.`;$("pronFeedback").className="feedback bad";
+   if(pronTries>=3)$("pronSkip").style.display="";
+   setTimeout(()=>{if($("pronunciation").classList.contains("active")&&!pronBusy)speak(target,.6);},500);
+  }
+  updatePronUI();updateProgress();
+ }
+ function startPronMic(){
+  if(!pronWord){$("pronFeedback").textContent="Save a paragraph in My content first.";$("pronFeedback").className="feedback bad";return;}
+  if(!SpeechRecognition){$("pronFeedback").textContent="Speech recognition is not supported in this browser. Try a recent version of Google Chrome or Edge.";$("pronFeedback").className="feedback bad";return;}
+  if(pronBusy)return;
+  if(TTS)speechSynthesis.cancel();
+  pronBusy=true;$("pronMic").disabled=true;$("pronMic").textContent="🎙 Listening…";
+  $("pronFeedback").textContent="Listening… say the word.";$("pronFeedback").className="feedback";
+  const rec=new SpeechRecognition();pronRec=rec;
+  rec.lang="en-IN";rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=5;
+  let got=false,failed=false;
+  rec.onresult=e=>{got=true;const alts=[];for(let i=0;i<e.results.length;i++)for(let j=0;j<e.results[i].length;j++)alts.push(e.results[i][j].transcript);judgePron(alts);};
+  rec.onerror=e=>{
+   if(e.error==="aborted")return;failed=true;
+   const m={"not-allowed":"Microphone permission is blocked. Allow it in the browser address bar and try again.","service-not-allowed":"Microphone permission is blocked. Allow it in the browser address bar and try again.","no-speech":"I did not hear anything. Press the microphone button and say the word clearly.","audio-capture":"No microphone was found.","network":"Speech recognition needs an internet connection."};
+   $("pronFeedback").textContent=m[e.error]||"Speech recognition error: "+e.error+". Please try again.";$("pronFeedback").className="feedback bad";
+  };
+  rec.onend=()=>{
+   if(pronRec===rec){pronRec=null;pronBusy=false;if(!(got&&$("pronFeedback").classList.contains("good"))){$("pronMic").disabled=false;}$("pronMic").textContent="🎙 Speak now";}
+   if(!got&&!failed&&$("pronFeedback").textContent==="Listening… say the word."){$("pronFeedback").textContent="I could not catch that. Press the microphone and try again.";$("pronFeedback").className="feedback bad";}
+  };
+  try{rec.start();}catch(err){pronBusy=false;pronRec=null;$("pronMic").disabled=false;$("pronMic").textContent="🎙 Speak now";$("pronFeedback").textContent="Could not start the microphone. Please try again.";$("pronFeedback").className="feedback bad";}
+ }
+ $("pronMic").onclick=startPronMic;
+ $("speakPron").onclick=()=>speakPron(.8);
+ $("speakPronSlow").onclick=()=>speakPron(.5);
+ $("pronMeaning").onclick=()=>{if(pronWord)showMeaning(pronWord);};
+ $("pronSkip").onclick=()=>newPronWord(true);
 
  // Spelling game
  let advanceTimer=null,advancing=false;
@@ -253,7 +468,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
   let indices=[];while(indices.length<hideCount){let n=Math.floor(Math.random()*chars.length);if(!indices.includes(n))indices.push(n);}
   indices.forEach(i=>chars[i]="_");
   $("maskedWord").textContent=chars.join(" ");$("wordHint").textContent=`${currentWord.length} letters · ${hideCount} missing`; $("spellingAnswer").value="";$("spellingFeedback").textContent="";$("spellingFeedback").className="feedback";
-  if(autoPlay===true&&$("autoWordSpeak").checked)speakCurrentWord();
+  if(autoPlay===true&&$("autoWordSpeak").checked&&$("spelling").classList.contains("active"))speakCurrentWord();
   if(autoPlay===true&&$("spelling").classList.contains("active"))$("spellingAnswer").focus();
  }
  $("nextWord").onclick=()=>newSpellingWord(true);
@@ -470,12 +685,12 @@ ${para}
  function updateProgress(){
   $("statSpeaking").textContent=speakingAttempts;
   $("statBest").textContent=bestScore?bestScore+"%":"—";
-  $("statSpelling").textContent=spellingCorrect;
+  $("statSpelling").textContent=spellingCorrect;$("statPron").textContent=pronCorrect;updatePronUI();
   $("spellingCount").textContent=`Words correct: ${spellingCorrect} · Attempts: ${spellingAttempts}`;
  }
- $("resetProgress").onclick=()=>{if(!confirm("Reset all practice scores saved in this browser? Your paragraph will not be deleted."))return;speakingAttempts=0;bestScore=0;spellingAttempts=0;spellingCorrect=0;["eps_speech_attempts","eps_best_score","eps_spell_attempts","eps_spell_correct"].forEach(k=>localStorage.removeItem(k));updateProgress();};
+ $("resetProgress").onclick=()=>{if(!confirm("Reset all practice scores saved in this browser? Your paragraph will not be deleted."))return;speakingAttempts=0;bestScore=0;spellingAttempts=0;spellingCorrect=0;pronAttempts=0;pronCorrect=0;pronWeak={};["eps_pron_attempts","eps_pron_correct","eps_pron_weak","eps_speech_attempts","eps_best_score","eps_spell_attempts","eps_spell_correct"].forEach(k=>localStorage.removeItem(k));updateProgress();};
  $("spellingCount").textContent=`Words correct: ${spellingCorrect} · Attempts: ${spellingAttempts}`;
- updateProgress();newSpellingWord(false);
+ updateProgress();newSpellingWord(false);newPronWord(false);
 })();
 </script>
 </body>
